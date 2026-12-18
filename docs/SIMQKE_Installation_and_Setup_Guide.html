@@ -12,16 +12,16 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #0f172a;
-      font-size: 10.2pt;
-      line-height: 1.5;
+      font-size: 10pt;
+      line-height: 1.48;
       margin: 0;
     }
     .cover-banner {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #fff;
-      padding: 26px 28px;
+      padding: 24px 26px;
       border-radius: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .cover-banner .eyebrow {
       font-size: 8.5pt;
@@ -33,46 +33,44 @@
     }
     .cover-banner h1 {
       margin: 0 0 8px;
-      font-size: 21pt;
+      font-size: 20.5pt;
       line-height: 1.2;
       color: #fff;
-      border: none;
-      padding: 0;
     }
     .cover-banner p {
       margin: 0;
       color: #cbd5e1;
-      font-size: 10pt;
+      font-size: 9.8pt;
     }
     .meta-strip {
       display: flex;
       gap: 18px;
-      margin-top: 14px;
-      font-size: 8.5pt;
+      margin-top: 12px;
+      font-size: 8.4pt;
       color: #e2e8f0;
       border-top: 1px solid rgba(255,255,255,0.18);
-      padding-top: 10px;
+      padding-top: 9px;
     }
     h2 {
-      font-size: 13.5pt;
+      font-size: 13pt;
       color: #1e3a8a;
       border-bottom: 2px solid #e2e8f0;
       padding-bottom: 4px;
-      margin: 22px 0 10px;
+      margin: 18px 0 9px;
       page-break-after: avoid;
     }
     h3 {
-      font-size: 11pt;
+      font-size: 10.6pt;
       color: #0f172a;
-      margin: 14px 0 6px;
+      margin: 12px 0 5px;
       page-break-after: avoid;
     }
-    p { margin: 0 0 9px; }
-    ul, ol { margin: 0 0 10px; padding-left: 20px; }
+    p { margin: 0 0 8px; }
+    ul, ol { margin: 0 0 9px; padding-left: 20px; }
     li { margin-bottom: 4px; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9pt;
+      font-size: 8.8pt;
       background: #f1f5f9;
       padding: 1px 5px;
       border-radius: 4px;
@@ -81,13 +79,13 @@
     pre {
       background: #0f172a;
       color: #f8fafc;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: 7px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 8.8pt;
-      line-height: 1.48;
+      font-size: 8.6pt;
+      line-height: 1.46;
       overflow-x: auto;
-      margin: 8px 0 12px;
+      margin: 7px 0 11px;
       break-inside: avoid;
     }
     pre code {
@@ -99,13 +97,14 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0 14px;
-      font-size: 9.2pt;
-      break-inside: avoid;
+      margin: 8px 0 12px;
+      font-size: 9pt;
     }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
     th, td {
       border: 1px solid #cbd5e1;
-      padding: 7px 9px;
+      padding: 6px 8px;
       text-align: left;
       vertical-align: top;
     }
@@ -115,10 +114,10 @@
       color: #1e293b;
     }
     .callout {
-      padding: 10px 13px;
+      padding: 9px 12px;
       border-radius: 7px;
-      margin: 10px 0 14px;
-      font-size: 9.4pt;
+      margin: 9px 0 12px;
+      font-size: 9.2pt;
       break-inside: avoid;
     }
     .callout-info {
@@ -126,34 +125,28 @@
       border-left: 4px solid #2563eb;
       color: #1e3a8a;
     }
-    .callout-tip {
-      background: #ecfdf5;
-      border-left: 4px solid #059669;
-      color: #065f46;
-    }
     .callout-warn {
       background: #fffbeb;
       border-left: 4px solid #d97706;
       color: #92400e;
     }
-    .callout strong { display: inline-block; margin-bottom: 2px; }
     .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 13px;
       break-inside: avoid;
     }
     .box {
       border: 1px solid #cbd5e1;
       border-radius: 7px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       background: #f8fafc;
     }
     .box h3 { margin-top: 0; color: #1e3a8a; }
     .page-break { page-break-before: always; }
     .footer-note {
-      margin-top: 24px;
-      padding-top: 10px;
+      margin-top: 22px;
+      padding-top: 9px;
       border-top: 1px solid #e2e8f0;
       font-size: 8.5pt;
       color: #64748b;
@@ -166,9 +159,9 @@
 <div class="cover-banner">
   <div class="eyebrow">SIMQKE Web Studio • Technical Documentation</div>
   <h1>Installation &amp; Local Setup Guide</h1>
-  <p>Step-by-step instructions to install, configure, test, and run SIMQKE-1 &amp; SIMQKE-II locally on macOS and Windows.</p>
+  <p>Step-by-step instructions to clone from GitHub, install dependencies, test, and run SIMQKE Web Studio (SIMQKE-1 &amp; SIMQKE-II) locally on macOS and Windows.</p>
   <div class="meta-strip">
-    <span><strong>Engines:</strong> SIMQKE-1 &amp; SIMQKE-II v2.1</span>
+    <span><strong>Repository:</strong> github.com/peer-center/simqke</span>
     <span><strong>Stack:</strong> Python 3.12 • Django • NumPy • SciPy</span>
     <span><strong>Platforms:</strong> macOS &amp; Windows</span>
   </div>
@@ -176,7 +169,7 @@
 
 <h2>1. Overview &amp; System Requirements</h2>
 <p>
-  <strong>SIMQKE Web Studio</strong> is a modernized, pure-Python + Django web application that replaces the legacy 1976/1999 DOS and Win95 Fortran executables. Because all numerical routines run natively in <code>NumPy</code> and <code>SciPy</code>, <strong>no Fortran compiler, DOS emulator, or PostScript viewer is required</strong>.
+  <strong>SIMQKE Web Studio</strong> is a self-contained, pure-Python + Django web application implementing both <strong>SIMQKE-1</strong> and <strong>SIMQKE-II v2.1</strong>. Because all calculations run natively in <code>NumPy</code> and <code>SciPy</code>, <strong>no Fortran compiler, DOS emulator, or PostScript viewer is required</strong>.
 </p>
 
 <table>
@@ -184,106 +177,106 @@
     <tr><th>Requirement</th><th>Minimum Specification</th><th>Notes</th></tr>
   </thead>
   <tbody>
-    <tr><td>Operating System</td><td>macOS 12+ or Windows 10/11 (or Linux)</td><td>Supports Apple Silicon (M1–M4), Intel Mac, and x64 Windows</td></tr>
+    <tr><td>Operating System</td><td>macOS 12+, Windows 10/11, or Linux</td><td>Supports Apple Silicon (M1–M4), Intel Mac, and x64 Windows</td></tr>
+    <tr><td>Git</td><td>Git 2.38 or newer</td><td>Needed to clone the repository from GitHub</td></tr>
     <tr><td>Python</td><td>Python 3.10 or newer (tested on 3.12)</td><td>Download from <code>python.org</code>; check "Add python.exe to PATH" on Windows</td></tr>
-    <tr><td>Disk Space</td><td>~200 MB</td><td>Includes virtual environment and scientific libraries</td></tr>
+    <tr><td>Disk Space</td><td>~200 MB</td><td>Includes virtual environment, scientific libraries, and embedded manuals</td></tr>
     <tr><td>Web Browser</td><td>Chrome, Edge, Safari, or Firefox</td><td>Internet connection recommended on first load for Plotly.js CDN</td></tr>
-    <tr><td>Database</td><td>SQLite (built into Python)</td><td>Zero setup; saved automatically in <code>simqke_app/db.sqlite3</code></td></tr>
+    <tr><td>Database</td><td>SQLite (built into Python)</td><td>Zero setup; created automatically as <code>db.sqlite3</code> on first migrate</td></tr>
   </tbody>
 </table>
 
-<h2>2. Project Directory Layout</h2>
-<pre><code>project_simqke/
-├── SIMQKE - ALL/          # Original legacy Fortran source, manuals &amp; samples (read-only reference)
-├── simqke_venv3.12/       # Python 3.12 virtual environment
-└── simqke_app/            # Modern Django + Python application
-    ├── manage.py          # Standard Django management CLI
-    ├── run_local.py       # Optional one-command local launcher (auto-migrates &amp; opens browser)
-    ├── requirements.txt   # Python dependencies (Django, numpy, scipy, openpyxl, pytest)
-    ├── simqke_core/       # Pure-Python calculation engines (simqke1.py, simqke2.py, peer_io.py)
-    ├── simqke_site/       # Django settings &amp; URL configuration
-    ├── simulator/         # Web views, SQLite models, REST APIs, HTML/Plotly UI
-    ├── tests/             # Automated math, PEER importer, and Django view tests
-    └── docs/              # PDF installation &amp; user guides</code></pre>
+<h2>2. Application Directory Layout</h2>
+<pre><code>simqke/                    # Cloned repository (simqke_app)
+├── manage.py              # Standard Django management CLI
+├── run_local.py           # Optional one-command launcher (auto-migrates &amp; opens browser)
+├── requirements.txt       # Python dependencies (Django, numpy, scipy, openpyxl, pytest)
+├── README.md              # Quick-start guide
+├── simqke_core/           # Pure-Python engines (simqke1.py, simqke2.py, peer_io.py)
+├── simqke_site/           # Django project settings &amp; root URL routing
+├── simulator/             # Web views, SQLite models, JSON APIs, HTML/Plotly UI
+├── tests/                 # Automated math, PEER importer, and Django integration tests
+└── docs/                  # Modern PDF guides, original MIT/Princeton manuals &amp; legacy ZIPs</code></pre>
 
-<h2>3. Installation on macOS (or Linux)</h2>
-<p>Open <strong>Terminal</strong> and run the following commands to create an isolated virtual environment and install dependencies:</p>
+<h2>3. Clone &amp; Install on macOS (or Linux)</h2>
+<p>Open <strong>Terminal</strong> and run the following commands:</p>
 
-<pre><code># 1. Navigate to the project folder
-cd ~/Documents/project_simqke
+<pre><code># 1. Clone the repository from GitHub (HTTPS)
+git clone https://github.com/peer-center/simqke.git
+#    (Or via SSH if you have GitHub SSH keys configured:)
+#    git clone git@github.com:peer-center/simqke.git
 
-# 2. Create a Python 3.12 virtual environment (skip if already created)
-python3 -m venv ~/Documents/project_simqke/simqke_venv3.12
+# 2. Enter the application folder
+cd simqke
 
-# 3. Activate the virtual environment
-source ~/Documents/project_simqke/simqke_venv3.12/bin/activate
+# 3. Create and activate a Python virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 
 # 4. Install required Python packages
-pip install -r simqke_app/requirements.txt
+pip install -r requirements.txt
 
 # 5. Initialize the local SQLite database
-cd simqke_app
 python manage.py migrate</code></pre>
 
-<div class="callout callout-tip">
-  <strong>Already Set Up on This Mac:</strong> Your virtual environment at <code>~/Documents/project_simqke/simqke_venv3.12</code> already has all dependencies installed and the database migrated. You can jump straight to Section 5 to start the app.
-</div>
+<h2>4. Clone &amp; Install on Windows (PowerShell)</h2>
+<p>Open <strong>PowerShell</strong> and run the following commands:</p>
 
-<div class="page-break"></div>
+<pre><code># 1. Clone the repository from GitHub (HTTPS)
+git clone https://github.com/peer-center/simqke.git
+#    (Or via SSH: git clone git@github.com:peer-center/simqke.git)
 
-<h2>4. Installation on Windows (PowerShell)</h2>
-<p>To run the exact same application on a Windows PC, copy the <code>project_simqke</code> folder (or <code>simqke_app</code> folder) to the Windows machine, open <strong>PowerShell</strong>, and run:</p>
+# 2. Enter the application folder
+cd simqke
 
-<pre><code># 1. Navigate to the project folder
-cd C:\Users\&lt;YourUsername&gt;\Documents\project_simqke
+# 3. Create and activate a Python virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 
-# 2. Create a fresh Windows virtual environment
-python -m venv simqke_venv3.12
-
-# 3. Activate the virtual environment
-.\simqke_venv3.12\Scripts\Activate.ps1
-
-# 4. Install dependencies
-pip install -r simqke_app\requirements.txt
+# 4. Install required Python packages
+pip install -r requirements.txt
 
 # 5. Initialize the local SQLite database
-cd simqke_app
 python manage.py migrate</code></pre>
 
 <div class="callout callout-warn">
-  <strong>Windows PowerShell Script Policy Note:</strong> If Step 3 shows an error saying <em>"running scripts is disabled on this system"</em>, either run this once for your user account:<br />
+  <strong>Windows PowerShell Script Policy Note:</strong> If Step 3 shows <em>"running scripts is disabled on this system"</em>, allow local activation scripts once for your user:<br />
   <code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code><br />
-  or use Command Prompt (<code>cmd.exe</code>) and run <code>simqke_venv3.12\Scripts\activate.bat</code> instead.
+  Or use Command Prompt (<code>cmd.exe</code>) and run <code>.venv\Scripts\activate.bat</code> instead.
 </div>
 
 <h2>5. Running the Application Locally</h2>
-<p>Always activate your virtual environment first, then choose whichever launch method fits your workflow:</p>
+<p>Each time you want to run the app, open a terminal inside the cloned <code>simqke</code> folder, activate your virtual environment, and launch with either method:</p>
 
 <div class="two-col">
   <div class="box">
     <h3>Option A: Standard Django Server</h3>
-    <p><em>Best for development (auto-reloads when you edit code).</em></p>
+    <p><em>Best for development (auto-reloads on code edits).</em></p>
     <pre><code># macOS / Linux
-source ~/Documents/project_simqke/simqke_venv3.12/bin/activate
-cd ~/Documents/project_simqke/simqke_app
+source .venv/bin/activate
+python manage.py runserver
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
 python manage.py runserver</code></pre>
-    <p>Then open your browser to:<br /><strong><code>http://127.0.0.1:8000</code></strong></p>
+    <p>Open <strong><code>http://127.0.0.1:8000</code></strong> in your browser.</p>
   </div>
   <div class="box">
     <h3>Option B: One-Command Launcher</h3>
-    <p><em>Best for everyday engineering use (auto-migrates &amp; opens browser).</em></p>
+    <p><em>Best for everyday use (auto-migrates &amp; opens browser).</em></p>
     <pre><code># macOS / Linux
-source ~/Documents/project_simqke/simqke_venv3.12/bin/activate
-python ~/Documents/project_simqke/simqke_app/run_local.py</code></pre>
-    <p>On Windows PowerShell:<br /><code>python simqke_app\run_local.py</code></p>
+source .venv/bin/activate
+python run_local.py
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+python run_local.py</code></pre>
+    <p>Automatically launches <code>http://127.0.0.1:8000</code>.</p>
   </div>
 </div>
 
-<h3>Stopping the Server</h3>
-<p>Press <strong><code>Ctrl + C</code></strong> in the terminal window where the server is running.</p>
-
-<h3>Custom Port or Network Binding</h3>
-<p>If port <code>8000</code> is already used by another app, choose another port:</p>
+<h3>Stopping the Server &amp; Custom Ports</h3>
+<p>Press <strong><code>Ctrl + C</code></strong> in the terminal to stop the server. If port <code>8000</code> is already busy, pick another port:</p>
 <pre><code># With manage.py
 python manage.py runserver 8080
 
@@ -293,51 +286,56 @@ SIMQKE_PORT=8080 python run_local.py
 # With run_local.py (Windows PowerShell)
 $env:SIMQKE_PORT="8080"; python run_local.py</code></pre>
 
-<div class="page-break"></div>
-
 <h2>6. Running the Automated Test Suite</h2>
-<p>You can verify at any time that both calculation engines (SIMQKE-1 and SIMQKE-II), the PEER NGA-West2/SGMD importers, and all Django endpoints work accurately against the legacy Fortran benchmark outputs:</p>
+<p>Verify that SIMQKE-1, SIMQKE-II, PEER NGA-West2/SGMD importers, documentation endpoints, and exports all pass (13 automated tests):</p>
 
-<pre><code>source ~/Documents/project_simqke/simqke_venv3.12/bin/activate
-cd ~/Documents/project_simqke/simqke_app
+<pre><code># Ensure your virtual environment is active inside the cloned simqke folder
 
-# 1. Pure-Python math &amp; PEER importer unit tests (8 tests)
+# 1. Pure-Python calculation engine &amp; PEER importer tests (8 tests)
 pytest -v
 
-# 2. Django web views, uploads, and file export integration tests (4 tests)
+# 2. Django web views, uploads, documentation &amp; export tests (5 tests)
 python manage.py test tests.test_django_views -v 2</code></pre>
 
-<h2>7. Troubleshooting &amp; FAQ</h2>
+<h2>7. Updating to the Latest Version</h2>
+<p>Whenever new updates are pushed to GitHub, pull them into your local copy:</p>
+<pre><code>cd simqke
+git pull origin main
+source .venv/bin/activate            # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate</code></pre>
+
+<h2>8. Troubleshooting &amp; Deployment Notes</h2>
 <table>
   <thead>
-    <tr><th style="width:28%;">Issue</th><th>Cause &amp; Fix</th></tr>
+    <tr><th style="width:28%;">Issue / Topic</th><th>Cause &amp; Resolution</th></tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>ModuleNotFoundError: No module named 'numpy'</code> or <code>'django'</code></td>
-      <td>The virtual environment is not activated. Run <code>source ~/Documents/project_simqke/simqke_venv3.12/bin/activate</code> (macOS) or <code>.\simqke_venv3.12\Scripts\Activate.ps1</code> (Windows) and verify your prompt shows <code>(simqke_venv3.12)</code>.</td>
+      <td><code>ModuleNotFoundError: No module named 'django'</code> or <code>'numpy'</code></td>
+      <td>The virtual environment is not activated. Run <code>source .venv/bin/activate</code> (macOS/Linux) or <code>.\.venv\Scripts\Activate.ps1</code> (Windows) and confirm <code>(.venv)</code> appears in your prompt.</td>
     </tr>
     <tr>
       <td><code>Error: That port is already in use</code></td>
-      <td>Another local server is listening on port 8000. Start on a different port with <code>python manage.py runserver 8080</code>.</td>
+      <td>Another local service is using port 8000. Run on another port with <code>python manage.py runserver 8080</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Permission denied (publickey)</code> during <code>git clone</code></td>
+      <td>Your machine does not have SSH keys registered on GitHub. Use the HTTPS URL instead: <code>git clone https://github.com/peer-center/simqke.git</code>.</td>
     </tr>
     <tr>
       <td>Charts do not appear when completely offline</td>
-      <td>The UI loads <code>Plotly.js</code> from a CDN. If you need 100% air-gapped offline operation, download <code>plotly.min.js</code> into <code>simulator/static/simulator/</code> and update the single <code>&lt;script&gt;</code> tag in <code>simulator/templates/simulator/base.html</code>.</td>
+      <td>The UI loads <code>Plotly.js</code> from a CDN. For 100% offline use, place <code>plotly.min.js</code> in <code>simulator/static/simulator/</code> and update the <code>&lt;script&gt;</code> tag in <code>simulator/templates/simulator/base.html</code>.</td>
     </tr>
     <tr>
-      <td>Legacy sample preset buttons load default data instead of <code>SIMQKE.DAT</code> / <code>examp.dat</code></td>
-      <td>The presets automatically read from the sibling <code>SIMQKE - ALL/</code> directory if present, and gracefully fall back to built-in presets if <code>simqke_app/</code> is copied by itself.</td>
-    </tr>
-    <tr>
-      <td>Deploying to a web server later</td>
-      <td>Set environment variables <code>SIMQKE_DEBUG=0</code>, <code>SIMQKE_SECRET_KEY=&lt;strong-random-key&gt;</code>, and <code>SIMQKE_ALLOWED_HOSTS=yourdomain.edu</code>, run <code>python manage.py collectstatic</code>, and serve via Gunicorn + Nginx (or Docker).</td>
+      <td>Deploying as a hosted web service</td>
+      <td>Set environment variables <code>SIMQKE_DEBUG=0</code>, <code>SIMQKE_SECRET_KEY=&lt;strong-random-key&gt;</code>, and <code>SIMQKE_ALLOWED_HOSTS=yourdomain.edu</code>, run <code>python manage.py collectstatic</code>, and serve with Gunicorn + Nginx (or Docker).</td>
     </tr>
   </tbody>
 </table>
 
 <div class="footer-note">
-  SIMQKE Web Studio • Installation &amp; Local Setup Guide • Built with Python, Django, NumPy, SciPy &amp; Plotly
+  SIMQKE Web Studio • Installation &amp; Local Setup Guide • github.com/peer-center/simqke
 </div>
 
 </body>
