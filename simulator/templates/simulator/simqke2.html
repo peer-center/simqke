@@ -1,0 +1,479 @@
+{% extends "simulator/base.html" %}
+{% block title %}SIMQKE-II Studio — SIMQKE Web Studio{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <div>
+    <h1 style="margin:0; font-size:1.35rem;">SIMQKE-II Studio (v2.1)</h1>
+    <div class="muted">Multi-point 3D spatially correlated, evolutionary, optionally conditioned ground-motion simulator</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" id="btn-load-legacy">Load Legacy examp.dat (3-Pt Conditioned)</button>
+    <button class="btn btn-outline btn-sm" id="btn-clear-cond">Switch to Unconditioned Mode</button>
+    <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
+      Import PEER .AT2 (SGMD / NGA-West2) or .tym / .sdf
+      <input type="file" id="file-import" accept=".at2,.vt2,.dt2,.txt,.tym,.sdf" style="display:none;" />
+    </label>
+  </div>
+</div>
+
+<div id="status-box" class="status-banner"></div>
+
+<div class="studio-grid">
+  <!-- LEFT: Controls -->
+  <div>
+    <div class="card">
+      <h2>Spatial Field &amp; Correlation Setup</h2>
+      <div class="form-row">
+        <label for="s2-title">Job Title</label>
+        <input type="text" id="s2-title" value="SIMQKE-II Multi-Point Spatial Field" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="s2-dt">Time Step Δt (s)</label>
+          <input type="number" step="0.001" id="s2-dt" value="0.008" />
+        </div>
+        <div class="form-row">
+          <label for="s2-seed">Seed (0 = random)</label>
+          <input type="number" id="s2-seed" value="6459" />
+        </div>
+        <div class="form-row">
+          <label for="s2-subwindows">Subwindows (powers of 2)</label>
+          <input type="text" id="s2-subwindows" value="256, 1024, 2048" />
+        </div>
+        <div class="form-row">
+          <label for="s2-corr">Correlation Function</label>
+          <select id="s2-corr">
+            <option value="exprw" selected>exprw — Exponential: exp(-ω·r / p_a)</option>
+            <option value="alnrw">alnrw — Logarithmic (p_a, p_b, p_c)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label for="s2-corr-params" id="corr-params-label">Correlation Parameter(s) [p_a]</label>
+        <input type="text" id="s2-corr-params" value="4084.1" />
+      </div>
+
+      <div id="cond-badge" class="status-banner info" style="display:block; margin-top:8px;">
+        Mode: <strong>Unconditioned</strong> (using default Kanai-Tajimi evolutionary PSD). Load the legacy sample or upload a PEER <code>.AT2</code> file to condition on a real/SGMD station!
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-primary" id="btn-run" style="flex:1;">Run SIMQKE-II Simulation</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;">3D Station Coordinates (m)</h2>
+        <button class="btn btn-outline btn-sm" id="btn-add-station">+ Add Station</button>
+      </div>
+      <p class="muted" style="margin:0 0 8px;">
+        Known stations (if conditioning data is loaded) occupy the first row(s); all remaining stations are conditionally simulated.
+      </p>
+      <div style="max-height:260px; overflow-y:auto; border:1px solid var(--border); border-radius:6px;">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Role</th><th>X (m)</th><th>Y (m)</th><th>Z (m)</th><th></th></tr>
+          </thead>
+          <tbody id="coords-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Results & Plots -->
+  <div>
+    <div id="results-placeholder" class="card" style="text-align:center; padding:48px 20px;">
+      <h2 style="margin-bottom:6px;">Ready for Multi-Point Simulation</h2>
+      <p class="muted" style="max-width:480px; margin:0 auto;">
+        Click <strong>Load Legacy examp.dat</strong> to test the classic 3-point conditioned benchmark, upload a PEER <code>.AT2</code> record from SGMD or NGA-West2, or click <strong>Run SIMQKE-II Simulation</strong> immediately for an unconditioned 3-station field.
+      </p>
+    </div>
+
+    <div id="results-panel" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;">Simulation Summary</h2>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-exp-csv">Download CSV</button>
+            <button class="btn btn-outline btn-sm" id="btn-exp-tym">Download .TYM</button>
+          </div>
+        </div>
+        <div class="metrics" id="metrics-strip"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0;">Multi-Station Ground Motion Time Histories</h2>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="plotStations('stacked')">Stacked</button>
+            <button class="btn btn-outline btn-sm" onclick="plotStations('overlay')">Overlay</button>
+          </div>
+        </div>
+        <div id="plot-stations" class="plot-box" style="min-height:420px;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Evolutionary PSD G(&omega;) by Subwindow</h2>
+          <div id="plot-psd" class="plot-box" style="min-height:280px;"></div>
+        </div>
+        <div class="card">
+          <h2>Station Layout &amp; Empirical Correlations</h2>
+          <div id="plot-map" class="plot-box" style="min-height:220px;"></div>
+          <div id="corr-table-wrap" style="overflow-x:auto; margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const INITIAL_PARAMS = {{ initial_params_json|safe }};
+  let knownHistories = null;
+  let psdWindows = null;
+  let motionType = 'acceleration';
+  let lastResult = null;
+  let lastPayload = null;
+  let stationPlotMode = 'stacked';
+
+  function setStatus(msg, kind = 'info') {
+    const el = document.getElementById('status-box');
+    el.className = `status-banner ${kind}`;
+    el.textContent = msg;
+  }
+
+  function updateConditioningBanner() {
+    const el = document.getElementById('cond-badge');
+    const nkp = knownHistories ? knownHistories.length : 0;
+    if (nkp > 0) {
+      el.className = 'status-banner success';
+      el.innerHTML = `Mode: <strong>Conditioned</strong> on <strong>${nkp}</strong> known station record(s) (${knownHistories[0].length} samples). PSD windows: ${psdWindows ? psdWindows.length : 'auto-Welch'}.`;
+    } else {
+      el.className = 'status-banner info';
+      el.innerHTML = `Mode: <strong>Unconditioned</strong> (${psdWindows ? psdWindows.length + ' custom PSD window(s)' : 'built-in Kanai-Tajimi evolutionary PSD'}).`;
+    }
+    refreshStationRoles();
+  }
+
+  function refreshStationRoles() {
+    const nkp = knownHistories ? knownHistories.length : 0;
+    const rows = [...document.querySelectorAll('#coords-tbody tr')];
+    rows.forEach((tr, i) => {
+      tr.querySelector('.st-idx').textContent = i + 1;
+      const roleCell = tr.querySelector('.st-role');
+      roleCell.innerHTML = i < nkp
+        ? '<span class="pill pill-amber">Known</span>'
+        : '<span class="pill pill-blue">Simulated</span>';
+    });
+  }
+
+  function addStationRow(x = 0, y = 0, z = 0) {
+    const tb = document.getElementById('coords-tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="st-idx"></td>
+      <td class="st-role"></td>
+      <td><input type="number" step="any" class="cx" value="${x}"></td>
+      <td><input type="number" step="any" class="cy" value="${y}"></td>
+      <td><input type="number" step="any" class="cz" value="${z}"></td>
+      <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove(); refreshStationRoles();">&times;</button></td>
+    `;
+    tb.appendChild(tr);
+    refreshStationRoles();
+  }
+
+  function setStations(coords) {
+    document.getElementById('coords-tbody').innerHTML = '';
+    coords.forEach(c => addStationRow(c[0], c[1], c[2]));
+  }
+
+  function updateCorrHint() {
+    const fn = document.getElementById('s2-corr').value;
+    const lbl = document.getElementById('corr-params-label');
+    const inp = document.getElementById('s2-corr-params');
+    if (fn === 'alnrw') {
+      lbl.textContent = 'Correlation Parameters [p_a, p_b, p_c]';
+      if (!inp.value.includes(',')) inp.value = '100.0, 10.0, 1000.0';
+    } else {
+      lbl.textContent = 'Correlation Parameter [p_a]';
+      if (inp.value.includes(',')) inp.value = '4084.1';
+    }
+  }
+
+  function collectPayload() {
+    const rows = [...document.querySelectorAll('#coords-tbody tr')];
+    const coords = rows.map(tr => [
+      parseFloat(tr.querySelector('.cx').value || 0),
+      parseFloat(tr.querySelector('.cy').value || 0),
+      parseFloat(tr.querySelector('.cz').value || 0),
+    ]);
+    return {
+      title: document.getElementById('s2-title').value,
+      dt: parseFloat(document.getElementById('s2-dt').value),
+      seed: parseInt(document.getElementById('s2-seed').value || '0', 10),
+      subwindow_sizes: document.getElementById('s2-subwindows').value,
+      corr_func: document.getElementById('s2-corr').value,
+      corr_params: document.getElementById('s2-corr-params').value,
+      coords: coords,
+      known_histories: knownHistories,
+      psd_windows: psdWindows,
+      motion_type: motionType,
+    };
+  }
+
+  function renderMetrics() {
+    const r = lastResult;
+    const items = [
+      ['Stations', `${r.npt} (${r.nkp} known)`],
+      ['Time Steps', `${r.nts} (${(r.nts * r.dt).toFixed(2)} s)`],
+      ['Transition Width', `nv = ${r.nv}`],
+      ['Seed Used', `${r.seed_used}`],
+      ['Peak Station 1', `${r.pga_values[0].toFixed(3)} ${r.unit_label}`],
+      ['Peak Station 2', r.pga_values[1] !== undefined ? `${r.pga_values[1].toFixed(3)} ${r.unit_label}` : '—'],
+    ];
+    document.getElementById('metrics-strip').innerHTML = items.map(
+      ([k, v]) => `<div class="metric-box"><div class="k">${k}</div><div class="v">${v}</div></div>`
+    ).join('');
+  }
+
+  function plotStations(mode) {
+    stationPlotMode = mode;
+    const r = lastResult;
+    if (!r || typeof Plotly === 'undefined') return;
+    const colors = ['#0f172a', '#2563eb', '#059669', '#dc2626', '#7c3aed', '#d97706'];
+    const traces = [];
+    const layout = {
+      margin: { t: 18, r: 20, b: 44, l: 64 },
+      xaxis: { title: 'Time (s)' },
+      legend: { orientation: 'h', y: 1.08 },
+    };
+
+    if (mode === 'stacked') {
+      layout.grid = { rows: r.npt, columns: 1, pattern: 'independent', roworder: 'top to bottom' };
+      layout.height = Math.max(360, r.npt * 155);
+      r.histories.forEach((h, i) => {
+        const tag = i < r.nkp ? 'Known' : 'Simulated';
+        const c = r.coords[i];
+        traces.push({
+          x: r.time, y: h, type: 'scatter', mode: 'lines',
+          name: `Pt ${i+1} (${tag}: ${c[0]},${c[1]},${c[2]} m)`,
+          line: { color: colors[i % colors.length], width: 1.1 },
+          xaxis: i === 0 ? 'x' : `x${i+1}`,
+          yaxis: i === 0 ? 'y' : `y${i+1}`,
+        });
+        const yKey = i === 0 ? 'yaxis' : `yaxis${i+1}`;
+        layout[yKey] = { title: `Pt ${i+1} (${r.unit_label})` };
+      });
+    } else {
+      layout.height = 420;
+      layout.yaxis = { title: r.unit_label };
+      r.histories.forEach((h, i) => {
+        const tag = i < r.nkp ? 'Known' : 'Simulated';
+        traces.push({
+          x: r.time, y: h, type: 'scatter', mode: 'lines',
+          name: `Pt ${i+1} (${tag})`,
+          line: { color: colors[i % colors.length], width: 1.2 },
+          opacity: i === 0 ? 1.0 : 0.8,
+        });
+      });
+    }
+
+    Plotly.newPlot('plot-stations', traces, layout, { responsive: true });
+  }
+
+  function plotPSD() {
+    const r = lastResult;
+    if (!r || typeof Plotly === 'undefined') return;
+    const traces = r.psd_windows.map((win, i) => ({
+      x: win.omega, y: win.g, type: 'scatter', mode: 'lines',
+      name: `Window ${i+1} (var=${r.target_variances[i].toFixed(4)})`,
+      line: { width: 1.8 },
+    }));
+    Plotly.newPlot('plot-psd', traces, {
+      margin: { t: 16, r: 16, b: 44, l: 64 },
+      xaxis: { title: 'Angular Frequency ω (rad/s)' },
+      yaxis: { title: `G(ω) (${r.psd_unit_label})` },
+      legend: { orientation: 'h', y: 1.15 },
+    }, { responsive: true });
+  }
+
+  function plotMapAndCorr() {
+    const r = lastResult;
+    if (!r || typeof Plotly === 'undefined') return;
+    const knownPts = r.coords.slice(0, r.nkp);
+    const simPts = r.coords.slice(r.nkp);
+    const traces = [];
+    if (knownPts.length) {
+      traces.push({
+        x: knownPts.map(c => c[0]), y: knownPts.map(c => c[1]),
+        text: knownPts.map((_, i) => `Pt ${i+1} (Known)`),
+        mode: 'markers+text', textposition: 'top center', type: 'scatter',
+        name: 'Known', marker: { size: 12, color: '#d97706', symbol: 'diamond' },
+      });
+    }
+    if (simPts.length) {
+      traces.push({
+        x: simPts.map(c => c[0]), y: simPts.map(c => c[1]),
+        text: simPts.map((_, i) => `Pt ${r.nkp + i + 1} (Sim)`),
+        mode: 'markers+text', textposition: 'top center', type: 'scatter',
+        name: 'Simulated', marker: { size: 11, color: '#2563eb' },
+      });
+    }
+    Plotly.newPlot('plot-map', traces, {
+      margin: { t: 14, r: 16, b: 40, l: 50 },
+      xaxis: { title: 'X (m)' }, yaxis: { title: 'Y (m)' },
+      legend: { orientation: 'h', y: 1.15 },
+    }, { responsive: true });
+
+    // Distance & empirical correlation table
+    let html = '<table><thead><tr><th>Pair</th><th>Distance (m)</th><th>Empirical Time Corr.</th></tr></thead><tbody>';
+    for (let i = 0; i < r.npt; i++) {
+      for (let j = i + 1; j < r.npt; j++) {
+        html += `<tr><td>Pt ${i+1} &harr; Pt ${j+1}</td><td>${r.distances[i][j].toFixed(1)}</td><td><strong>${r.time_correlations[i][j].toFixed(3)}</strong></td></tr>`;
+      }
+    }
+    html += '</tbody></table>';
+    document.getElementById('corr-table-wrap').innerHTML = html;
+  }
+
+  async function runSimulation() {
+    const btn = document.getElementById('btn-run');
+    btn.disabled = true;
+    btn.textContent = 'Simulating...';
+    setStatus('Running frequency-domain Cholesky / BLUE + FFT simulation...', 'info');
+    try {
+      lastPayload = collectPayload();
+      lastResult = await postJSON('/api/simqke2/run/', lastPayload);
+      document.getElementById('results-placeholder').style.display = 'none';
+      document.getElementById('results-panel').style.display = 'block';
+      renderMetrics();
+      plotStations(stationPlotMode);
+      plotPSD();
+      plotMapAndCorr();
+      setStatus(`SIMQKE-II complete (Run #${lastResult.run_id ?? '—'}).`, 'success');
+    } catch (err) {
+      setStatus(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Run SIMQKE-II Simulation';
+    }
+  }
+
+  document.getElementById('s2-corr').addEventListener('change', updateCorrHint);
+  document.getElementById('btn-add-station').addEventListener('click', () => addStationRow(100, 0, 0));
+  document.getElementById('btn-run').addEventListener('click', runSimulation);
+
+  document.getElementById('btn-clear-cond').addEventListener('click', () => {
+    knownHistories = null;
+    psdWindows = null;
+    updateConditioningBanner();
+    setStatus('Switched to unconditioned simulation mode.', 'info');
+  });
+
+  document.getElementById('btn-load-legacy').addEventListener('click', async () => {
+    setStatus('Loading legacy SIMQKE-II examp.dat + psdc1.sdf + comp1.tym...', 'info');
+    try {
+      const resp = await fetch('/api/simqke2/preset/legacy/');
+      const d = await resp.json();
+      document.getElementById('s2-title').value = d.title;
+      document.getElementById('s2-dt').value = d.dt;
+      document.getElementById('s2-seed').value = d.seed;
+      document.getElementById('s2-subwindows').value = d.subwindow_sizes.join(', ');
+      document.getElementById('s2-corr').value = d.corr_func;
+      document.getElementById('s2-corr-params').value = d.corr_params.join(', ');
+      knownHistories = d.known_histories;
+      psdWindows = d.psd_windows;
+      motionType = d.motion_type || 'acceleration';
+      setStations(d.coords);
+      updateCorrHint();
+      updateConditioningBanner();
+      setStatus('Loaded legacy SIMQKE-II conditioned benchmark! Click Run to simulate.', 'success');
+    } catch (err) {
+      setStatus(err.message, 'error');
+    }
+  });
+
+  document.getElementById('file-import').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    setStatus(`Importing ${file.name}...`, 'info');
+    try {
+      const resp = await fetch('/api/simqke2/import/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN || '' },
+        body: fd,
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Import failed');
+
+      if (data.kind === 'peer_at2_conditioning') {
+        const p = data.params;
+        document.getElementById('s2-title').value = p.title;
+        document.getElementById('s2-dt').value = p.dt;
+        document.getElementById('s2-subwindows').value = p.subwindow_sizes.join(', ');
+        knownHistories = p.known_histories;
+        psdWindows = p.psd_windows;
+        motionType = 'acceleration';
+        setStations(p.coords);
+        updateConditioningBanner();
+        setStatus(`Imported PEER .AT2 "${data.meta.event_station}" (PGA=${data.meta.pga_m_s2} m/s²). Ready for conditioned simulation!`, 'success');
+      } else if (data.kind === 'simqke2_tym') {
+        document.getElementById('s2-dt').value = data.dt;
+        knownHistories = data.known_histories;
+        updateConditioningBanner();
+        setStatus(`Loaded ${data.nkp} known time history(ies) from ${file.name}.`, 'success');
+      } else if (data.kind === 'simqke2_sdf') {
+        psdWindows = data.psd_windows;
+        motionType = data.motion_type;
+        updateConditioningBanner();
+        setStatus(`Loaded ${psdWindows.length} evolutionary PSD window(s) from ${file.name}.`, 'success');
+      }
+    } catch (err) {
+      setStatus(err.message, 'error');
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  document.getElementById('btn-exp-csv').addEventListener('click', async () => {
+    if (!lastPayload) return;
+    await downloadFromPost('/api/simqke2/export/', { ...lastPayload, format: 'csv' }, 'simqke2.csv');
+  });
+
+  document.getElementById('btn-exp-tym').addEventListener('click', async () => {
+    if (!lastPayload) return;
+    await downloadFromPost('/api/simqke2/export/', { ...lastPayload, format: 'tym' }, 'simqke2.tym');
+  });
+
+  // Init defaults
+  if (INITIAL_PARAMS) {
+    if (INITIAL_PARAMS.title) document.getElementById('s2-title').value = INITIAL_PARAMS.title;
+    if (INITIAL_PARAMS.dt) document.getElementById('s2-dt').value = INITIAL_PARAMS.dt;
+    if (INITIAL_PARAMS.seed !== undefined) document.getElementById('s2-seed').value = INITIAL_PARAMS.seed;
+    if (INITIAL_PARAMS.subwindow_sizes) {
+      document.getElementById('s2-subwindows').value = Array.isArray(INITIAL_PARAMS.subwindow_sizes)
+        ? INITIAL_PARAMS.subwindow_sizes.join(', ')
+        : INITIAL_PARAMS.subwindow_sizes;
+    }
+    if (INITIAL_PARAMS.corr_func) document.getElementById('s2-corr').value = INITIAL_PARAMS.corr_func;
+    if (INITIAL_PARAMS.corr_params) {
+      document.getElementById('s2-corr-params').value = Array.isArray(INITIAL_PARAMS.corr_params)
+        ? INITIAL_PARAMS.corr_params.join(', ')
+        : INITIAL_PARAMS.corr_params;
+    }
+    setStations(INITIAL_PARAMS.coords || [[0, 0, 0], [10, 0, 0], [500, 0, 0]]);
+  } else {
+    setStations([[0, 0, 0], [10, 0, 0], [500, 0, 0]]);
+  }
+  updateCorrHint();
+  updateConditioningBanner();
+</script>
+{% endblock %}

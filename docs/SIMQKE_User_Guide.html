@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SIMQKE Web Studio — User Guide</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.72in 0.75in 0.8in 0.75in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      font-size: 10pt;
+      line-height: 1.48;
+      margin: 0;
+    }
+    .cover-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 26px 28px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .cover-banner .eyebrow {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .cover-banner h1 {
+      margin: 0 0 8px;
+      font-size: 21pt;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .cover-banner p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 10pt;
+    }
+    .meta-strip {
+      display: flex;
+      gap: 18px;
+      margin-top: 14px;
+      font-size: 8.5pt;
+      color: #e2e8f0;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      padding-top: 10px;
+    }
+    h2 {
+      font-size: 13.5pt;
+      color: #1e3a8a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin: 20px 0 9px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 10.8pt;
+      color: #0f172a;
+      margin: 13px 0 5px;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 8px; }
+    ul, ol { margin: 0 0 9px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.8pt;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 13px;
+      font-size: 9pt;
+    }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .callout {
+      padding: 10px 13px;
+      border-radius: 7px;
+      margin: 9px 0 13px;
+      font-size: 9.2pt;
+      break-inside: avoid;
+    }
+    .callout-info {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      color: #1e3a8a;
+    }
+    .callout-tip {
+      background: #ecfdf5;
+      border-left: 4px solid #059669;
+      color: #065f46;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      color: #92400e;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      break-inside: avoid;
+      margin: 8px 0 12px;
+    }
+    .box {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .box h3 { margin-top: 0; color: #1e3a8a; }
+    .formula {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: "Georgia", serif;
+      font-style: italic;
+      text-align: center;
+      margin: 8px 0 11px;
+      font-size: 10.2pt;
+      break-inside: avoid;
+    }
+    .pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-green { background: #d1fae5; color: #065f46; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .page-break { page-break-before: always; }
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 9px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 8.5pt;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="cover-banner">
+  <div class="eyebrow">SIMQKE Web Studio • User Manual</div>
+  <h1>How to Use SIMQKE Web Studio</h1>
+  <p>Complete guide to generating spectrum-compatible accelerograms (SIMQKE-1), simulating spatially correlated conditioned ground-motion fields (SIMQKE-II), and importing PEER NGA-West2 &amp; SGMD data.</p>
+  <div class="meta-strip">
+    <span><strong>SIMQKE-1:</strong> Single-Point Spectrum Matching</span>
+    <span><strong>SIMQKE-II v2.1:</strong> Multi-Point Space–Time Conditioning</span>
+    <span><strong>Importers:</strong> PEER .AT2 • NGA-West2 • SGMD</span>
+  </div>
+</div>
+
+<h2>1. Choosing the Right Simulator</h2>
+<p>SIMQKE Web Studio includes two distinct earthquake ground-motion simulation engines accessible from the top navigation bar:</p>
+
+<table>
+  <thead>
+    <tr><th style="width:18%;">Simulator</th><th style="width:32%;">What It Generates</th><th style="width:25%;">Primary Inputs</th><th style="width:25%;">Best Use Cases</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="pill pill-blue">SIMQKE-1</span></td>
+      <td>One or more statistically independent <strong>single-point</strong> synthetic accelerograms matching a target response spectrum.</td>
+      <td>Target response spectrum (<em>S<sub>a</sub></em> or <em>S<sub>v</sub></em>), PGA, duration, envelope shape, damping ratios.</td>
+      <td>Structural/equipment qualification, teaching random vibration, Monte Carlo SDOF/MDOF ensembles, reproducing legacy studies.</td>
+    </tr>
+    <tr>
+      <td><span class="pill pill-green">SIMQKE-II</span></td>
+      <td><strong>Multi-point 3D spatially correlated</strong>, non-stationary (evolutionary) time histories—optionally conditioned on known recordings.</td>
+      <td>3D station coordinates <code>(X, Y, Z)</code>, power-of-2 time subwindows, spatial correlation model, evolutionary PSD, optional known station records.</td>
+      <td>Long-span bridges, pipelines, dams, tunnels, extended foundations, spatial interpolation around PEER / SGMD stations.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Dashboard &amp; Saved Runs</h2>
+<p>Opening <code>http://127.0.0.1:8000</code> lands on the <strong>Dashboard</strong>:</p>
+<ul>
+  <li>Click <strong>Open SIMQKE-1 Studio</strong> or <strong>Open SIMQKE-II Studio</strong> to launch either workbench.</li>
+  <li>Every completed run is automatically saved to your local SQLite database and listed under <strong>Recent Saved Runs</strong> with its ID, engine badge, title, peak summary metrics, and timestamp.</li>
+  <li>Click <strong>Open</strong> on any saved run to reload its exact parameters into the studio, or <strong>Delete</strong> to remove it.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>3. Using SIMQKE-1 Studio</h2>
+<p>SIMQKE-1 synthesizes earthquake accelerograms by deriving a power spectral density <em>G(&omega;)</em> from your target response spectrum (Vanmarcke's <code>SVGW</code> relation), superimposing sinusoids with random phases, multiplying by a time-intensity envelope, performing baseline correction, and optionally iterating to refine the spectral match.</p>
+
+<h3>3.1 Quick Start (Try the Legacy Benchmark)</h3>
+<ol>
+  <li>Open <strong>SIMQKE-1</strong> from the top navigation bar.</li>
+  <li>Click <strong>Load Legacy SIMQKE.DAT Sample</strong> in the top-right toolbar to load the classic 1988 PC-DOS benchmark (Imperial units, <code>PGA = 1.0 g</code>, <code>Seed = 1235</code>, 200 periods).</li>
+  <li>Click <strong>Run SIMQKE-1 Simulation</strong>. Within ~1–2 seconds, the metrics bar and three interactive Plotly charts populate automatically.</li>
+</ol>
+
+<h3>3.2 Parameter Reference</h3>
+<table>
+  <thead>
+    <tr><th style="width:24%;">Parameter</th><th style="width:18%;">Typical Value</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Unit System</strong></td><td><code>SI</code> (or Imperial)</td><td><strong>SI</strong> displays velocity in <code>m/s</code> and displacement in <code>m</code>; <strong>Imperial</strong> uses legacy <code>in/s</code> and <code>in</code>. Acceleration is always in <code>g</code>.</td></tr>
+    <tr><td><strong>Intensity Envelope</strong> (<code>icase</code>)</td><td><code>2 — Trapezoidal</code></td><td><strong>1:</strong> 2 s linear ramp then constant; <strong>2:</strong> Linear rise (<em>T<sub>rise</sub></em>), flat plateau (<em>T<sub>lvl</sub></em>), linear decay to <em>Duration</em>; <strong>3:</strong> Exponential <em>A<sub>0</sub>(e<sup>-&alpha;t</sup> - e<sup>-&beta;t</sup>)</em>; <strong>4:</strong> Compound polynomial rise, flat plateau, exponential decay.</td></tr>
+    <tr><td><strong>Target PGA (g)</strong></td><td><code>0.2 – 1.0 g</code></td><td>Target peak ground acceleration used to adjust the peak amplitude of each record.</td></tr>
+    <tr><td><strong>Time Step &Delta;t (s)</strong></td><td><code>0.005 – 0.01 s</code></td><td>Sampling interval of the generated time history (e.g., <code>0.01 s</code> = 100 Hz).</td></tr>
+    <tr><td><strong>T<sub>rise</sub>, T<sub>lvl</sub>, Duration</strong></td><td><code>2, 14, 20 s</code></td><td>Timing of the envelope rise, plateau end (with Booth fixes) or plateau length (legacy), and total record duration.</td></tr>
+    <tr><td><strong>Min/Max Period (T<sub>s</sub>, T<sub>l</sub>)</strong></td><td><code>0.02 – 3.0 s</code></td><td>Period bounds for response spectrum computation. Must stay within the period bounds of your target spectrum table.</td></tr>
+    <tr><td><strong>Matching Cycles</strong> (<code>ncycle</code>)</td><td><code>1 – 5</code></td><td><code>1</code> = no iteration. Values <code>&gt; 1</code> iteratively scale <em>G(&omega;)</em> by <em>(S<sub>v,target</sub> / S<sub>v,calc</sub>)<sup>2</sup></em> to tighten agreement with the target spectrum (for the first damping ratio).</td></tr>
+    <tr><td><strong>Realizations (NPA)</strong></td><td><code>1 – 10</code></td><td>Number of synthetic records generated in one run. When <code>&gt; 1</code>, a dropdown appears above the results to switch between realizations.</td></tr>
+    <tr><td><strong>Damping Ratios</strong></td><td><code>0.05, 0.02, 0.10</code></td><td>Comma-separated damping ratios (e.g., <code>0.05</code> = 5%). The <strong>first</strong> value is used for target matching; all values are computed and plotted on the final cycle.</td></tr>
+    <tr><td><strong>Target Spectrum Table</strong></td><td><code>S_a (g)</code> or <code>S_v</code></td><td>Define 2 or more <code>(Period, Value)</code> pairs. Use <strong>+ Add Point</strong> or remove rows freely. Intermediate periods are interpolated log-log.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-tip">
+  <strong>Edmund Booth (1999) Bug Fixes Toggle (Recommended ON):</strong>
+  The original 1976/1988 Fortran code had documented quirks in <code>bug_rpt.txt</code> (non-zero initial acceleration, residual final velocity drift, ambiguous plateau timing <code>TLVL</code>, unnormalized exponential envelope, and repeated RNG seeds for <code>NPA &gt; 1</code>). Keep <strong>Apply Edmund Booth (1999) bug fixes</strong> checked for clean, zero-final-velocity records; uncheck it only if you need exact reproduction of legacy <code>SIMQKE.OUT</code> files.
+</div>
+
+<h3>3.3 Reading SIMQKE-1 Results &amp; Exports</h3>
+<ul>
+  <li><strong>Metrics Bar:</strong> Displays <strong>PGA (g)</strong>, <strong>PGV</strong>, <strong>PGD</strong>, <strong>Arias Intensity (m/s)</strong>, <strong>Final Velocity</strong> (near <code>0</code> with Booth fixes), and <strong>Mean Spectral Error (%)</strong>.</li>
+  <li><strong>Interactive Charts (Plotly):</strong> Hover to read exact values, drag to zoom, double-click to reset, or click the camera icon to save PNG images. Switch between <em>Acceleration / Velocity / Displacement</em> and between <em>S<sub>a</sub> (g) / S<sub>v</sub></em>.</li>
+  <li><strong>Downloads:</strong> Click <strong>Download CSV</strong> (columns: <code>time_s, acc_g, vel, disp</code> for Excel/Python) or <strong>Download PEER .AT2</strong> (standard 5-column acceleration record in <code>g</code> ready for OpenSees, SAP2000, ETABS, or SeismoSignal).</li>
+</ul>
+
+<h2>4. Using SIMQKE-II Studio (v2.1)</h2>
+<p>SIMQKE-II simulates a realistic <strong>3D spatially correlated ground-motion field</strong> across multiple station locations. Non-stationarity (evolving frequency content over time) is captured by splitting the record into power-of-2 time subwindows joined with smooth edge transitions. When one or more station time histories are supplied as <strong>Known</strong>, SIMQKE-II conditions all remaining stations via frequency-domain Best Linear Unbiased Estimation (BLUE).</p>
+
+<h3>4.1 Quick Start (Conditioned 3-Station Benchmark)</h3>
+<ol>
+  <li>Open <strong>SIMQKE-II</strong> from the top navigation bar.</li>
+  <li>Click <strong>Load Legacy examp.dat (3-Pt Conditioned)</strong> to load the classic 3-station Princeton benchmark: Station 1 (Known at <code>x = 0 m</code>), Station 2 (Simulated at <code>x = 10 m</code>), and Station 3 (Simulated at <code>x = 500 m</code>) across 3 evolutionary subwindows (<code>256, 1024, 2048</code> = 3,328 steps at <code>&Delta;t = 0.008 s</code>).</li>
+  <li>Click <strong>Run SIMQKE-II Simulation</strong>. Notice in the results that Station 2 (10 m away) closely tracks the known Station 1 waveform (empirical correlation &gt; 0.85), while Station 3 (500 m away) retains the same evolutionary spectrum and duration with much lower phase correlation.</li>
+</ol>
+
+<h3>4.2 Parameter &amp; Station Table Reference</h3>
+<table>
+  <thead>
+    <tr><th style="width:24%;">Parameter</th><th style="width:20%;">Example</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Time Step &Delta;t (s)</strong></td><td><code>0.008</code> or <code>0.01</code></td><td>Uniform sampling interval across all stations. Nyquist frequency is <em>&omega;<sub>max</sub> = &pi;/&Delta;t</em>.</td></tr>
+    <tr><td><strong>Subwindows</strong></td><td><code>256, 1024, 2048</code></td><td>Comma-separated integers—<strong>each must be a power of 2</strong> (e.g., 128, 256, 512, 1024, 2048). Their sum is the total number of time steps (<em>NTS</em>).</td></tr>
+    <tr><td><strong>Correlation Function</strong></td><td><code>exprw</code> or <code>alnrw</code></td><td>Space–frequency coherency model governing correlation as a function of separation distance <em>r</em> (m) and angular frequency <em>&omega;</em> (rad/s).</td></tr>
+    <tr><td><strong>Seed</strong></td><td><code>6459</code> (or <code>0</code>)</td><td>Positive integer produces reproducible realizations; <code>0</code> chooses a fresh random seed every run.</td></tr>
+    <tr><td><strong>3D Station Table</strong></td><td><code>(X, Y, Z)</code> in meters</td><td>Click <strong>+ Add Station</strong> to add any number of stations. In conditioned mode, the first <em>NKP</em> rows are labeled <span class="pill pill-amber">Known</span> and all remaining rows are labeled <span class="pill pill-blue">Simulated</span>.</td></tr>
+  </tbody>
+</table>
+
+<div class="two-col">
+  <div class="box">
+    <h3>Exponential Model (<code>exprw</code>)</h3>
+    <div class="formula">&rho;(r, &omega;) = exp(&minus; &omega; &middot; r / p<sub>a</sub>)</div>
+    <p>Takes 1 parameter <code>[p_a]</code> (correlation scale factor, e.g., <code>4084.1</code>). Larger <em>p<sub>a</sub></em> means stronger spatial coherence over longer distances.</p>
+  </div>
+  <div class="box">
+    <h3>Logarithmic Model (<code>alnrw</code>)</h3>
+    <div class="formula">&rho;(r, &omega;) = ln[(p<sub>a</sub> + &omega;r/p<sub>c</sub>)/(p<sub>b</sub> + &omega;r/p<sub>c</sub>)] / ln(p<sub>a</sub>/p<sub>b</sub>)</div>
+    <p>Takes 3 parameters <code>[p_a, p_b, p_c]</code> (correlation scale velocities &amp; local wave velocity, e.g., <code>100, 10, 1000</code>, with <em>p<sub>a</sub> &ne; p<sub>b</sub></em>).</p>
+  </div>
+</div>
+
+<h3>4.3 Reading SIMQKE-II Results &amp; Exports</h3>
+<ul>
+  <li><strong>Multi-Station Time Histories:</strong> Toggle between <strong>Stacked</strong> (one subplot per station) and <strong>Overlay</strong> (direct visual waveform comparison).</li>
+  <li><strong>Evolutionary PSD G(&omega;):</strong> Displays the spectral density curve and target variance for each time subwindow.</li>
+  <li><strong>Station Layout &amp; Empirical Correlations:</strong> Plots <code>(X, Y)</code> station positions (Known diamonds vs. Simulated circles) alongside a table of Euclidean inter-station distances and realized time-domain correlation coefficients.</li>
+  <li><strong>Downloads:</strong> Click <strong>Download CSV</strong> (time + all station columns) or <strong>Download .TYM</strong> (classic SIMQKE-II ASCII format).</li>
+</ul>
+
+<h2>5. Working with PEER NGA-West2 &amp; SGMD Data</h2>
+<p>Both the <strong>PEER NGA-West2</strong> database (<code>ngawest2.berkeley.edu</code>) and the <strong>PEER–LBNL Simulated Ground Motion Database (SGMD)</strong> (<code>sgmd.peer.berkeley.edu</code>) follow standard PEER data conventions supported directly by SIMQKE Web Studio.</p>
+
+<table>
+  <thead>
+    <tr><th style="width:20%;">File Type</th><th style="width:24%;">Source</th><th style="width:22%;">Where to Upload</th><th>What SIMQKE Web Studio Does Automatically</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.AT2</code> / <code>.VT2</code> / <code>.DT2</code></td>
+      <td>PEER NGA-West2 &amp; SGMD time series</td>
+      <td><strong>SIMQKE-1</strong> <em>or</em> <strong>SIMQKE-II</strong></td>
+      <td>Parses <code>NPTS</code>, <code>DT</code>, and units (<code>g</code>, <code>m/s²</code>, <code>cm/s²</code>). In SIMQKE-1, computes its 5% response spectrum as the target. In SIMQKE-II, loads it as Known Station 1 and auto-estimates the evolutionary PSD via Welch's method.</td>
+    </tr>
+    <tr>
+      <td><code>_SearchResults.csv</code> (or 2-col <code>.csv</code>)</td>
+      <td>PEER NGA-West2 search export</td>
+      <td><strong>SIMQKE-1</strong></td>
+      <td>Detects the <code>Period (sec)</code> table, lists the Target Spectrum and individual RSN columns in a selector dropdown, and populates the <em>S<sub>a</sub> (g)</em> target spectrum table.</td>
+    </tr>
+    <tr>
+      <td><code>.xlsx</code> Flatfile</td>
+      <td>PEER–LBNL SGMD flatfiles</td>
+      <td><strong>SIMQKE-1</strong></td>
+      <td>Detects spectral period columns (e.g., <code>T0.010S</code>, <code>Sa(0.2)</code>, <code>T1.000S</code>) and lets you pick any station row as your SIMQKE-1 target spectrum.</td>
+    </tr>
+    <tr>
+      <td>Legacy <code>.DAT</code>, <code>.tym</code>, <code>.sdf</code></td>
+      <td>Classic SIMQKE-1 / SIMQKE-II files</td>
+      <td>Matching Studio</td>
+      <td>Imports original input decks directly with automatic unit conversion.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Workflow A: Generate Synthetic Motions Matching a PEER NGA-West2 / SGMD Spectrum</h3>
+<ol>
+  <li>Download a <code>_SearchResults.csv</code> (NGA-West2), an <code>.xlsx</code> flatfile (SGMD), or a single <code>.AT2</code> record.</li>
+  <li>In <strong>SIMQKE-1 Studio</strong>, click <strong>Import .DAT / PEER .AT2 / NGA-West2 .CSV / SGMD .XLSX</strong> and choose your file.</li>
+  <li>If the file contains multiple stations/columns, pick your desired curve from the blue banner dropdown and click <strong>Apply to Target Spectrum</strong>.</li>
+  <li>Set <strong>Matching Cycles</strong> to <code>3–5</code>, set <strong>Realizations (NPA)</strong> to the number of synthetic motions you want (e.g., <code>5</code>), ensure <strong>Booth (1999) bug fixes</strong> is checked, and click <strong>Run SIMQKE-1 Simulation</strong>.</li>
+  <li>Inspect the Target vs. Simulated <em>S<sub>a</sub> (g)</em> overlay and export each realization as <code>.CSV</code> or <code>.AT2</code>.</li>
+</ol>
+
+<h3>Workflow B: Multi-Point Conditioned Simulation from an SGMD / NGA-West2 Station</h3>
+<ol>
+  <li>Download a ground-motion acceleration file (<code>.AT2</code>) from SGMD or NGA-West2 for your reference station.</li>
+  <li>In <strong>SIMQKE-II Studio</strong>, click <strong>Import PEER .AT2 (SGMD / NGA-West2)</strong> and upload the file.</li>
+  <li>The app automatically converts the record to <code>m/s²</code>, picks power-of-2 evolutionary subwindows, computes the windowed Welch PSD, and assigns the uploaded record to <strong>Station 1 (Known)</strong>.</li>
+  <li>Edit or add nearby <strong>Simulated</strong> station coordinates <code>(X, Y, Z)</code> (for example, bridge piers at <code>x = 0, 40, 80, 120 m</code>), choose <code>exprw</code> or <code>alnrw</code> correlation parameters, and click <strong>Run SIMQKE-II Simulation</strong>.</li>
+  <li>Download the resulting spatially correlated multi-station set as <code>.CSV</code> or <code>.TYM</code>.</li>
+</ol>
+
+<h2>6. Engineering Notes &amp; Best Practices</h2>
+<ul>
+  <li><strong>Check Velocity &amp; Displacement Drift:</strong> Always inspect the Velocity and Displacement tabs in SIMQKE-1. With Booth fixes enabled, final ground velocity is forced to zero so displacement drift stays controlled.</li>
+  <li><strong>Period Bounds Validation:</strong> In SIMQKE-1, keep <code>T_s</code> and <code>T_l</code> inside the shortest and longest periods defined in your target spectrum table (otherwise log-log interpolation raises a clear range warning).</li>
+  <li><strong>Power-of-2 Subwindows in SIMQKE-II:</strong> Every subwindow size must be a power of 2 (64, 128, 256, 512, 1024, 2048, 4096). Larger subwindows give finer frequency resolution (<em>&Delta;&omega; = 2&pi; / (N&middot;&Delta;t)</em>), while multiple subwindows capture the time evolution from P/S-wave arrival through strong shaking to coda decay.</li>
+  <li><strong>Reproducibility:</strong> Record your random seed (or keep saved runs in the local Dashboard) whenever generating ensembles for engineering reports or research publications.</li>
+</ul>
+
+<div class="footer-note">
+  SIMQKE Web Studio • User Guide • Pure-Python Port of MIT SIMQKE-1 (1976) &amp; Princeton SIMQKE-II v2.1 (1999)
+</div>
+
+</body>
+</html>

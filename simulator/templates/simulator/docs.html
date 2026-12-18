@@ -1,0 +1,202 @@
+{% extends "simulator/base.html" %}
+{% block title %}Documentation — SIMQKE Web Studio{% endblock %}
+
+{% block content %}
+<div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border: none;">
+  <h1 style="margin:0 0 6px; font-size:1.4rem; color:#fff;">Documentation &amp; Reference Manuals</h1>
+  <p style="margin:0; color:#cbd5e1; max-width:820px; font-size:0.93rem;">
+    Access both the modern <strong>SIMQKE Web Studio</strong> guides (installation, user manual, PEER NGA-West2 &amp; SGMD workflows), the original historical MIT / Princeton / NISEE manuals, and the legacy Fortran software archives.
+  </p>
+</div>
+
+<!-- Modern Web Studio Guides -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="margin:0;">SIMQKE Web Studio Guides (Modern App)</h2>
+    <span class="pill pill-blue">New</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Document</th>
+        <th>Description</th>
+        <th style="width:12%;">Format</th>
+        <th style="width:10%;">Size</th>
+        <th style="width:190px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs.modern %}
+      <tr>
+        <td><strong>{{ doc.title }}</strong><div class="muted">{{ doc.filename }}</div></td>
+        <td>{{ doc.description }}</td>
+        <td><span class="pill pill-blue">{{ doc.badge }}</span></td>
+        <td class="muted">{{ doc.size }}</td>
+        <td>
+          {% if doc.exists %}
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" href="{% url 'doc_file' doc.slug %}" target="_blank" rel="noopener">View</a>
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_file' doc.slug %}?download=1">Download</a>
+          </div>
+          {% else %}
+          <span class="muted">Not found</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Legacy SIMQKE-1 Documentation -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="margin:0;">Original SIMQKE-1 Documentation (MIT 1976 &amp; Booth 1999)</h2>
+    <span class="pill pill-amber">Historical Archive</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Document</th>
+        <th>Description</th>
+        <th style="width:12%;">Format</th>
+        <th style="width:10%;">Size</th>
+        <th style="width:190px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs.legacy_simqke1 %}
+      <tr>
+        <td><strong>{{ doc.title }}</strong><div class="muted">{{ doc.filename }}</div></td>
+        <td>{{ doc.description }}</td>
+        <td><span class="pill pill-amber">{{ doc.badge }}</span></td>
+        <td class="muted">{{ doc.size }}</td>
+        <td>
+          {% if doc.exists %}
+          <div class="btn-row">
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_file' doc.slug %}" target="_blank" rel="noopener">View</a>
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_file' doc.slug %}?download=1">Download</a>
+          </div>
+          {% else %}
+          <span class="muted">Not found</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Legacy SIMQKE-II Documentation -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="margin:0;">Original SIMQKE-II Documentation (Princeton / Dalhousie / UNAM 1997–1999)</h2>
+    <span class="pill pill-green">Historical Archive</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Document</th>
+        <th>Description</th>
+        <th style="width:12%;">Format</th>
+        <th style="width:10%;">Size</th>
+        <th style="width:190px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs.legacy_simqke2 %}
+      <tr>
+        <td><strong>{{ doc.title }}</strong><div class="muted">{{ doc.filename }}</div></td>
+        <td>{{ doc.description }}</td>
+        <td><span class="pill pill-green">{{ doc.badge }}</span></td>
+        <td class="muted">{{ doc.size }}</td>
+        <td>
+          {% if doc.exists %}
+          <div class="btn-row">
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_file' doc.slug %}" target="_blank" rel="noopener">View</a>
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_file' doc.slug %}?download=1">Download</a>
+          </div>
+          {% else %}
+          <span class="muted">Not found</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Legacy Software Archives (ZIP) -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="margin:0;">Original Legacy Software Archives (ZIP Downloads)</h2>
+    <span class="pill pill-amber">Fortran Source &amp; Samples</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">Archive</th>
+        <th>Description</th>
+        <th style="width:12%;">Format</th>
+        <th style="width:10%;">Size</th>
+        <th style="width:190px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs.archives %}
+      <tr>
+        <td><strong>{{ doc.title }}</strong><div class="muted">{{ doc.filename }}</div></td>
+        <td>{{ doc.description }}</td>
+        <td><span class="pill pill-amber">{{ doc.badge }}</span></td>
+        <td class="muted">{{ doc.size }}</td>
+        <td>
+          {% if doc.exists %}
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" href="{% url 'doc_file' doc.slug %}?download=1">Download ZIP</a>
+          </div>
+          {% else %}
+          <span class="muted">Not found</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if docs.extra %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="margin:0;">Additional Documents</h2>
+    <span class="pill pill-blue">From docs/ folder</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36%;">Document</th>
+        <th style="width:14%;">Format</th>
+        <th style="width:12%;">Size</th>
+        <th style="width:200px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs.extra %}
+      <tr>
+        <td><strong>{{ doc.title }}</strong><div class="muted">{{ doc.filename }}</div></td>
+        <td><span class="pill pill-blue">{{ doc.badge }}</span></td>
+        <td class="muted">{{ doc.size }}</td>
+        <td>
+          <div class="btn-row">
+            {% if doc.viewable %}
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_extra_file' doc.filename %}" target="_blank" rel="noopener">View</a>
+            {% endif %}
+            <a class="btn btn-outline btn-sm" href="{% url 'doc_extra_file' doc.filename %}?download=1">Download</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

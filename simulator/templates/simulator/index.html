@@ -1,0 +1,120 @@
+{% extends "simulator/base.html" %}
+{% block title %}Dashboard — SIMQKE Web Studio{% endblock %}
+
+{% block content %}
+<div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border: none;">
+  <h2 style="font-size: 1.4rem; margin-bottom: 6px; color: #fff;">Modernized Earthquake Ground Motion Simulator</h2>
+  <p style="margin: 0 0 14px; color: #cbd5e1; max-width: 820px; font-size: 0.94rem;">
+    Pure-Python / NumPy / SciPy port of MIT <strong>SIMQKE-1</strong> and Princeton <strong>SIMQKE-II v2.1</strong>—running locally on macOS &amp; Windows (and web-ready) with interactive charts, Edmund Booth (1999) bug fixes, and built-in importers for <strong>PEER NGA-West2</strong> and <strong>PEER-LBNL SGMD</strong>.
+  </p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{% url 'simqke1_page' %}" style="background:#38bdf8; color:#0f172a;">Open SIMQKE-1 Studio</a>
+    <a class="btn btn-outline" href="{% url 'simqke2_page' %}" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">Open SIMQKE-II Studio</a>
+    <a class="btn btn-outline" href="{% url 'docs_page' %}" style="background:rgba(255,255,255,0.06); color:#e2e8f0; border-color:rgba(255,255,255,0.22);">Documentation &amp; Manuals</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h2 style="margin:0;">SIMQKE-1</h2>
+      <span class="pill pill-blue">Single-Point • Spectrum Compatible</span>
+    </div>
+    <p class="muted" style="margin-top:0;">
+      Generates statistically independent synthetic accelerograms matching a target velocity (S<sub>v</sub>) or acceleration (S<sub>a</sub>) response spectrum, with iterative spectral matching and baseline correction.
+    </p>
+    <ul style="font-size:0.86rem; padding-left:18px; color:#334155;">
+      <li>Validated to 4 decimal places against legacy <code>SIMQKE.DAT</code> / <code>SIMQKE.OUT</code></li>
+      <li>Optional <strong>Booth (1999) bug fixes</strong> (exact zero final velocity, fixed envelopes, independent multi-record RNG)</li>
+      <li>Import legacy <code>.DAT</code>, PEER <code>.AT2</code>, NGA-West2 <code>_SearchResults.csv</code>, or SGMD <code>.xlsx</code></li>
+      <li>Export CSV and PEER <code>.AT2</code> accelerograms</li>
+    </ul>
+    <a class="btn btn-primary" href="{% url 'simqke1_page' %}">Launch SIMQKE-1 &rarr;</a>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h2 style="margin:0;">SIMQKE-II v2.1</h2>
+      <span class="pill pill-green">Multi-Point • Space–Time Conditioned</span>
+    </div>
+    <p class="muted" style="margin-top:0;">
+      Simulates spatially correlated, non-stationary (evolutionary) ground-motion fields across 3D station coordinates, optionally conditioned on recorded or SGMD station time histories via frequency-domain BLUE.
+    </p>
+    <ul style="font-size:0.86rem; padding-left:18px; color:#334155;">
+      <li>Exponential (<code>exprw</code>) and Logarithmic (<code>alnrw</code>) space-frequency correlation models</li>
+      <li>Power-of-2 evolutionary subwindows with smooth edge transitions</li>
+      <li>Import PEER <code>.AT2</code> (NGA-West2 / SGMD) for instant station conditioning + auto-estimated Welch PSD</li>
+      <li>Export multi-station CSV and classic <code>.tym</code> files</li>
+    </ul>
+    <a class="btn btn-primary" href="{% url 'simqke2_page' %}">Launch SIMQKE-II &rarr;</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent Saved Runs</h2>
+  {% if recent_runs %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Engine</th>
+        <th>Title</th>
+        <th>Summary</th>
+        <th>Date (UTC)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for run in recent_runs %}
+      <tr id="run-row-{{ run.id }}">
+        <td>#{{ run.id }}</td>
+        <td>
+          {% if run.engine == 'simqke1' %}
+            <span class="pill pill-blue">SIMQKE-1</span>
+          {% else %}
+            <span class="pill pill-green">SIMQKE-II</span>
+          {% endif %}
+        </td>
+        <td><strong>{{ run.title }}</strong></td>
+        <td class="muted">
+          {% if run.engine == 'simqke1' %}
+            PGA {{ run.summary_json.pga_g }} g • PGV {{ run.summary_json.pgv }} {{ run.summary_json.velocity_unit }} • {{ run.summary_json.npa }} rec(s)
+          {% else %}
+            {{ run.summary_json.npt }} pts ({{ run.summary_json.nkp }} known) • {{ run.summary_json.corr_func }} • peak {{ run.summary_json.peak_station_1 }} {{ run.summary_json.unit }}
+          {% endif %}
+        </td>
+        <td class="muted">{{ run.created_at|date:"Y-m-d H:i" }}</td>
+        <td>
+          <div class="btn-row">
+            {% if run.engine == 'simqke1' %}
+              <a class="btn btn-outline btn-sm" href="{% url 'simqke1_page' %}?run={{ run.id }}">Open</a>
+            {% else %}
+              <a class="btn btn-outline btn-sm" href="{% url 'simqke2_page' %}?run={{ run.id }}">Open</a>
+            {% endif %}
+            <button class="btn btn-danger btn-sm" onclick="deleteRun({{ run.id }})">Delete</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted" style="margin:0;">No runs saved yet. Launch SIMQKE-1 or SIMQKE-II above to run your first simulation.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  async function deleteRun(id) {
+    const resp = await fetch(`/api/runs/${id}/`, {
+      method: 'DELETE',
+      headers: { 'X-CSRFToken': CSRF_TOKEN || '' }
+    });
+    if (resp.ok) {
+      const row = document.getElementById(`run-row-${id}`);
+      if (row) row.remove();
+    }
+  }
+</script>
+{% endblock %}

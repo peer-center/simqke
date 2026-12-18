@@ -1,0 +1,562 @@
+{% extends "simulator/base.html" %}
+{% block title %}SIMQKE-1 Studio — SIMQKE Web Studio{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <div>
+    <h1 style="margin:0; font-size:1.35rem;">SIMQKE-1 Studio</h1>
+    <div class="muted">Single-point spectrum-compatible synthetic earthquake ground motion generator</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" id="btn-load-legacy">Load Legacy SIMQKE.DAT Sample</button>
+    <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
+      Import .DAT / PEER .AT2 / NGA-West2 .CSV / SGMD .XLSX
+      <input type="file" id="file-import" accept=".dat,.at2,.vt2,.dt2,.txt,.csv,.xlsx" style="display:none;" />
+    </label>
+  </div>
+</div>
+
+<div id="status-box" class="status-banner"></div>
+
+<div id="series-picker-card" class="card" style="display:none; background:#eff6ff; border-color:#bfdbfe;">
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <strong>Select spectrum column from imported file:</strong>
+    <select id="series-select" style="width:auto; min-width:220px;"></select>
+    <button class="btn btn-primary btn-sm" id="btn-apply-series">Apply to Target Spectrum</button>
+  </div>
+</div>
+
+<div class="studio-grid">
+  <!-- LEFT: Controls -->
+  <div>
+    <div class="card">
+      <h2>Simulation Parameters</h2>
+      <div class="form-row">
+        <label for="s1-title">Job Title</label>
+        <input type="text" id="s1-title" value="SIMQKE-1 Synthetic Motion (SI + Booth Fixes)" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="s1-units">Unit System</label>
+          <select id="s1-units">
+            <option value="si" selected>SI (m, m/s, g)</option>
+            <option value="imperial">Imperial / Legacy (in, in/s, g)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="s1-icase">Intensity Envelope</label>
+          <select id="s1-icase">
+            <option value="2" selected>2 — Trapezoidal</option>
+            <option value="1">1 — 2s Ramp + Stationary</option>
+            <option value="3">3 — Exponential</option>
+            <option value="4">4 — Compound</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="s1-agmx">Target PGA (g)</label>
+          <input type="number" step="0.01" id="s1-agmx" value="0.50" />
+        </div>
+        <div class="form-row">
+          <label for="s1-delt">Time Step Δt (s)</label>
+          <input type="number" step="0.001" id="s1-delt" value="0.01" />
+        </div>
+        <div class="form-row">
+          <label for="s1-trise">Rise Time T<sub>rise</sub> (s)</label>
+          <input type="number" step="0.1" id="s1-trise" value="2.0" />
+        </div>
+        <div class="form-row">
+          <label for="s1-tlvl">Plateau T<sub>lvl</sub> (s)</label>
+          <input type="number" step="0.1" id="s1-tlvl" value="14.0" />
+        </div>
+        <div class="form-row">
+          <label for="s1-dur">Total Duration (s)</label>
+          <input type="number" step="0.5" id="s1-dur" value="20.0" />
+        </div>
+        <div class="form-row">
+          <label for="s1-seed">Random Seed</label>
+          <input type="number" id="s1-seed" value="1235" />
+        </div>
+        <div class="form-row">
+          <label for="s1-ts">Min Period T<sub>s</sub> (s)</label>
+          <input type="number" step="0.005" id="s1-ts" value="0.02" />
+        </div>
+        <div class="form-row">
+          <label for="s1-tl">Max Period T<sub>l</sub> (s)</label>
+          <input type="number" step="0.1" id="s1-tl" value="3.0" />
+        </div>
+        <div class="form-row">
+          <label for="s1-ncycle">Matching Cycles</label>
+          <input type="number" min="1" max="15" id="s1-ncycle" value="3" />
+        </div>
+        <div class="form-row">
+          <label for="s1-npa">Realizations (NPA)</label>
+          <input type="number" min="1" max="10" id="s1-npa" value="1" />
+        </div>
+        <div class="form-row">
+          <label for="s1-nkk">Spectrum Points (NKK)</label>
+          <input type="number" min="20" max="300" id="s1-nkk" value="120" />
+        </div>
+        <div class="form-row">
+          <label for="s1-damping">Damping Ratios</label>
+          <input type="text" id="s1-damping" value="0.05, 0.02, 0.10" />
+        </div>
+      </div>
+
+      <div id="extra-env-fields" class="form-grid" style="display:none; margin-top:6px;">
+        <div class="form-row">
+          <label for="s1-ao">Exp A<sub>0</sub></label>
+          <input type="number" step="0.1" id="s1-ao" value="1.0" />
+        </div>
+        <div class="form-row">
+          <label for="s1-alfao">Decay α</label>
+          <input type="number" step="0.05" id="s1-alfao" value="0.25" />
+        </div>
+        <div class="form-row">
+          <label for="s1-betao">Exp β</label>
+          <input type="number" step="0.05" id="s1-betao" value="0.75" />
+        </div>
+        <div class="form-row">
+          <label for="s1-ipow">Compound Power</label>
+          <input type="number" min="1" max="6" id="s1-ipow" value="2" />
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="s1-booth" checked />
+        <label for="s1-booth">Apply Edmund Booth (1999) bug fixes (exact zero final velocity, normalized envelopes, independent NPA)</label>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-primary" id="btn-run" style="flex:1;">Run SIMQKE-1 Simulation</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;">Target Response Spectrum</h2>
+        <select id="s1-target-type" style="width:auto;">
+          <option value="sa_g" selected>Acceleration S_a (g)</option>
+          <option value="sv">Velocity S_v (m/s or in/s)</option>
+        </select>
+      </div>
+      <div style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:6px;">
+        <table>
+          <thead>
+            <tr><th>Period T (s)</th><th id="target-val-col">S_a (g)</th><th style="width:44px;"></th></tr>
+          </thead>
+          <tbody id="target-tbody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-outline btn-sm" id="btn-add-pt">+ Add Point</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Results & Interactive Plots -->
+  <div>
+    <div id="results-placeholder" class="card" style="text-align:center; padding:48px 20px;">
+      <h2 style="margin-bottom:6px;">Ready to Simulate</h2>
+      <p class="muted" style="max-width:460px; margin:0 auto 14px;">
+        Adjust the parameters on the left, load the legacy <code>SIMQKE.DAT</code> sample, or import a PEER NGA-West2 / SGMD file, then click <strong>Run SIMQKE-1 Simulation</strong>.
+      </p>
+    </div>
+
+    <div id="results-panel" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h2 style="margin:0;">Results</h2>
+            <select id="motion-select" style="width:auto; display:none;"></select>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btn-exp-csv">Download CSV</button>
+            <button class="btn btn-outline btn-sm" id="btn-exp-at2">Download PEER .AT2</button>
+          </div>
+        </div>
+        <div class="metrics" id="metrics-strip"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0;">Ground Motion Time Histories</h2>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="plotTimeSeries('acc')">Acceleration</button>
+            <button class="btn btn-outline btn-sm" onclick="plotTimeSeries('vel')">Velocity</button>
+            <button class="btn btn-outline btn-sm" onclick="plotTimeSeries('disp')">Displacement</button>
+          </div>
+        </div>
+        <div id="plot-time" class="plot-box"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0;">Response Spectra (Target vs. Computed)</h2>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="plotSpectrum('sa')">Acceleration S<sub>a</sub> (g)</button>
+            <button class="btn btn-outline btn-sm" onclick="plotSpectrum('sv')">Pseudo-Velocity S<sub>v</sub></button>
+          </div>
+        </div>
+        <div id="plot-spec" class="plot-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Power Spectral Density G(&omega;)</h2>
+        <div id="plot-psd" class="plot-box" style="min-height:260px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const INITIAL_PARAMS = {{ initial_params_json|safe }};
+  let lastResult = null;
+  let lastPayload = null;
+  let importedSpectrumTable = null;
+  let activeTimeKind = 'acc';
+  let activeSpecKind = 'sa';
+
+  function setStatus(msg, kind = 'info') {
+    const el = document.getElementById('status-box');
+    el.className = `status-banner ${kind}`;
+    el.textContent = msg;
+  }
+
+  function addTargetRow(p = '', v = '') {
+    const tb = document.getElementById('target-tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="number" step="any" class="tp-in" value="${p}"></td>
+      <td><input type="number" step="any" class="tv-in" value="${v}"></td>
+      <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">&times;</button></td>
+    `;
+    tb.appendChild(tr);
+  }
+
+  function setTargetRows(periods, values) {
+    document.getElementById('target-tbody').innerHTML = '';
+    for (let i = 0; i < periods.length; i++) {
+      addTargetRow(periods[i], values[i]);
+    }
+  }
+
+  function updateEnvVisibility() {
+    const ic = parseInt(document.getElementById('s1-icase').value, 10);
+    document.getElementById('extra-env-fields').style.display = ic >= 3 ? 'grid' : 'none';
+  }
+
+  function updateTargetHeader() {
+    const tt = document.getElementById('s1-target-type').value;
+    const u = document.getElementById('s1-units').value;
+    document.getElementById('target-val-col').textContent =
+      tt === 'sa_g' ? 'S_a (g)' : (u === 'si' ? 'S_v (m/s)' : 'S_v (in/s)');
+  }
+
+  function populateForm(p) {
+    if (!p) return;
+    if (p.title !== undefined) document.getElementById('s1-title').value = p.title;
+    if (p.unit_system) document.getElementById('s1-units').value = p.unit_system;
+    if (p.icase !== undefined) document.getElementById('s1-icase').value = p.icase;
+    if (p.agmx !== undefined) document.getElementById('s1-agmx').value = p.agmx;
+    if (p.delt !== undefined) document.getElementById('s1-delt').value = p.delt;
+    if (p.trise !== undefined) document.getElementById('s1-trise').value = p.trise;
+    if (p.tlvl !== undefined) document.getElementById('s1-tlvl').value = p.tlvl;
+    if (p.dur !== undefined) document.getElementById('s1-dur').value = p.dur;
+    if (p.seed !== undefined) document.getElementById('s1-seed').value = p.seed;
+    if (p.ts !== undefined) document.getElementById('s1-ts').value = p.ts;
+    if (p.tl !== undefined) document.getElementById('s1-tl').value = p.tl;
+    if (p.ncycle !== undefined) document.getElementById('s1-ncycle').value = p.ncycle;
+    if (p.npa !== undefined) document.getElementById('s1-npa').value = p.npa;
+    if (p.nkk !== undefined) document.getElementById('s1-nkk').value = p.nkk;
+    if (p.damping_ratios) {
+      document.getElementById('s1-damping').value = Array.isArray(p.damping_ratios)
+        ? p.damping_ratios.join(', ')
+        : p.damping_ratios;
+    }
+    if (p.ao !== undefined) document.getElementById('s1-ao').value = p.ao;
+    if (p.alfao !== undefined) document.getElementById('s1-alfao').value = p.alfao;
+    if (p.betao !== undefined) document.getElementById('s1-betao').value = p.betao;
+    if (p.ipow !== undefined) document.getElementById('s1-ipow').value = p.ipow;
+    if (p.apply_booth_fixes !== undefined) {
+      document.getElementById('s1-booth').checked = Boolean(p.apply_booth_fixes);
+    }
+    if (p.target_type) document.getElementById('s1-target-type').value = p.target_type;
+    if (p.target_periods && p.target_values) {
+      setTargetRows(p.target_periods, p.target_values);
+    }
+    updateEnvVisibility();
+    updateTargetHeader();
+  }
+
+  function collectPayload() {
+    const tps = [...document.querySelectorAll('.tp-in')].map(el => parseFloat(el.value)).filter(v => !isNaN(v));
+    const tvs = [...document.querySelectorAll('.tv-in')].map(el => parseFloat(el.value)).filter(v => !isNaN(v));
+    return {
+      title: document.getElementById('s1-title').value,
+      unit_system: document.getElementById('s1-units').value,
+      icase: parseInt(document.getElementById('s1-icase').value, 10),
+      agmx: parseFloat(document.getElementById('s1-agmx').value),
+      delt: parseFloat(document.getElementById('s1-delt').value),
+      trise: parseFloat(document.getElementById('s1-trise').value),
+      tlvl: parseFloat(document.getElementById('s1-tlvl').value),
+      dur: parseFloat(document.getElementById('s1-dur').value),
+      seed: parseInt(document.getElementById('s1-seed').value, 10),
+      ts: parseFloat(document.getElementById('s1-ts').value),
+      tl: parseFloat(document.getElementById('s1-tl').value),
+      ncycle: parseInt(document.getElementById('s1-ncycle').value, 10),
+      npa: parseInt(document.getElementById('s1-npa').value, 10),
+      nkk: parseInt(document.getElementById('s1-nkk').value, 10),
+      damping_ratios: document.getElementById('s1-damping').value,
+      ao: parseFloat(document.getElementById('s1-ao').value || 0),
+      alfao: parseFloat(document.getElementById('s1-alfao').value || 0),
+      betao: parseFloat(document.getElementById('s1-betao').value || 0),
+      ipow: parseInt(document.getElementById('s1-ipow').value || 2, 10),
+      apply_booth_fixes: document.getElementById('s1-booth').checked,
+      target_type: document.getElementById('s1-target-type').value,
+      target_periods: tps,
+      target_values: tvs,
+    };
+  }
+
+  function currentMotion() {
+    if (!lastResult) return null;
+    const idx = parseInt(document.getElementById('motion-select').value || '0', 10);
+    return lastResult.motions[idx] || lastResult.motions[0];
+  }
+
+  function renderMetrics() {
+    const m = currentMotion();
+    if (!m) return;
+    const errStr = m.cycle_errors_pct.length
+      ? `${m.cycle_errors_pct[m.cycle_errors_pct.length - 1].toFixed(2)}%`
+      : '—';
+    const items = [
+      ['PGA', `${m.pga_g.toFixed(4)} g`],
+      ['PGV', `${m.pgv.toFixed(3)} ${lastResult.velocity_unit}`],
+      ['PGD', `${m.pgd.toFixed(3)} ${lastResult.displacement_unit}`],
+      ['Arias Intensity', `${m.arias_intensity.toFixed(3)} m/s`],
+      ['Final Velocity', `${m.final_velocity.toExponential(2)} ${lastResult.velocity_unit}`],
+      ['Mean Spec. Error', errStr],
+    ];
+    document.getElementById('metrics-strip').innerHTML = items.map(
+      ([k, v]) => `<div class="metric-box"><div class="k">${k}</div><div class="v">${v}</div></div>`
+    ).join('');
+  }
+
+  function plotTimeSeries(kind) {
+    activeTimeKind = kind;
+    const m = currentMotion();
+    if (!m || typeof Plotly === 'undefined') return;
+    let y, label, color;
+    if (kind === 'vel') {
+      y = m.vel; label = `Velocity (${lastResult.velocity_unit})`; color = '#059669';
+    } else if (kind === 'disp') {
+      y = m.disp; label = `Displacement (${lastResult.displacement_unit})`; color = '#7c3aed';
+    } else {
+      y = m.acc_g; label = 'Acceleration (g)'; color = '#2563eb';
+    }
+    Plotly.newPlot('plot-time', [{
+      x: m.time, y: y, type: 'scatter', mode: 'lines',
+      line: { color, width: 1.2 }, name: label,
+    }], {
+      margin: { t: 16, r: 20, b: 44, l: 64 },
+      xaxis: { title: 'Time (s)' },
+      yaxis: { title: label, zeroline: true },
+    }, { responsive: true });
+  }
+
+  function plotSpectrum(kind) {
+    activeSpecKind = kind;
+    const m = currentMotion();
+    if (!m || typeof Plotly === 'undefined') return;
+    const traces = [];
+    const targetArr = kind === 'sa' ? lastResult.target_sa_g : lastResult.target_sv;
+    const calcMat = kind === 'sa' ? m.sa_calc_g : m.sv_calc;
+    const yTitle = kind === 'sa'
+      ? 'Spectral Acceleration S_a (g)'
+      : `Pseudo-Velocity S_v (${lastResult.velocity_unit})`;
+
+    if (targetArr) {
+      traces.push({
+        x: lastResult.periods, y: targetArr,
+        type: 'scatter', mode: 'lines',
+        name: `Target (ζ=${(lastResult.damping_ratios[0]*100).toFixed(1)}%)`,
+        line: { color: '#0f172a', width: 2.5, dash: 'dash' },
+      });
+    }
+    const palette = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed'];
+    lastResult.damping_ratios.forEach((d, idx) => {
+      traces.push({
+        x: lastResult.periods, y: calcMat[idx],
+        type: 'scatter', mode: 'lines',
+        name: `Simulated (ζ=${(d*100).toFixed(1)}%)`,
+        line: { color: palette[idx % palette.length], width: 1.8 },
+      });
+    });
+
+    Plotly.newPlot('plot-spec', traces, {
+      margin: { t: 16, r: 20, b: 44, l: 64 },
+      xaxis: { title: 'Natural Period T (s)', type: 'log' },
+      yaxis: { title: yTitle },
+      legend: { orientation: 'h', y: 1.12 },
+    }, { responsive: true });
+  }
+
+  function plotPSD() {
+    const m = currentMotion();
+    if (!m || typeof Plotly === 'undefined') return;
+    const psdUnit = lastResult.velocity_unit === 'm/s' ? 'm²/s³' : 'in²/s³';
+    Plotly.newPlot('plot-psd', [
+      {
+        x: lastResult.omega, y: lastResult.initial_gwk,
+        type: 'scatter', mode: 'lines', name: 'Initial G(ω)',
+        line: { color: '#64748b', width: 1.5, dash: 'dot' },
+      },
+      {
+        x: lastResult.omega, y: m.final_gwk,
+        type: 'scatter', mode: 'lines', name: 'Final G(ω)',
+        line: { color: '#2563eb', width: 2 },
+      },
+    ], {
+      margin: { t: 16, r: 20, b: 44, l: 64 },
+      xaxis: { title: 'Angular Frequency ω (rad/s)', type: 'log' },
+      yaxis: { title: `G(ω) (${psdUnit})` },
+      legend: { orientation: 'h', y: 1.12 },
+    }, { responsive: true });
+  }
+
+  function renderAll() {
+    document.getElementById('results-placeholder').style.display = 'none';
+    document.getElementById('results-panel').style.display = 'block';
+    renderMetrics();
+    plotTimeSeries(activeTimeKind);
+    plotSpectrum(activeSpecKind);
+    plotPSD();
+  }
+
+  async function runSimulation() {
+    const btn = document.getElementById('btn-run');
+    btn.disabled = true;
+    btn.textContent = 'Running...';
+    setStatus('Computing synthetic accelerogram and response spectra...', 'info');
+    try {
+      lastPayload = collectPayload();
+      lastResult = await postJSON('/api/simqke1/run/', lastPayload);
+
+      const sel = document.getElementById('motion-select');
+      sel.innerHTML = lastResult.motions.map(
+        (m, i) => `<option value="${i}">Realization #${m.index} (seed ${m.seed_used})</option>`
+      ).join('');
+      sel.style.display = lastResult.motions.length > 1 ? 'inline-block' : 'none';
+
+      setStatus(`Simulation complete (Run #${lastResult.run_id ?? '—'}).`, 'success');
+      renderAll();
+    } catch (err) {
+      setStatus(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Run SIMQKE-1 Simulation';
+    }
+  }
+
+  document.getElementById('s1-icase').addEventListener('change', updateEnvVisibility);
+  document.getElementById('s1-target-type').addEventListener('change', updateTargetHeader);
+  document.getElementById('s1-units').addEventListener('change', updateTargetHeader);
+  document.getElementById('btn-add-pt').addEventListener('click', () => addTargetRow('', ''));
+  document.getElementById('btn-run').addEventListener('click', runSimulation);
+  document.getElementById('motion-select').addEventListener('change', renderAll);
+
+  document.getElementById('btn-load-legacy').addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/simqke1/preset/legacy/');
+      const data = await resp.json();
+      populateForm(data);
+      setStatus('Loaded legacy SIMQKE.DAT sample (1988 PC-DOS benchmark). Click Run to verify!', 'info');
+    } catch (err) {
+      setStatus(err.message, 'error');
+    }
+  });
+
+  document.getElementById('file-import').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    setStatus(`Importing ${file.name}...`, 'info');
+    try {
+      const resp = await fetch('/api/simqke1/import/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN || '' },
+        body: fd,
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Import failed');
+
+      document.getElementById('series-picker-card').style.display = 'none';
+      if (data.kind === 'simqke1_dat' || data.kind === 'peer_at2') {
+        populateForm(data.params);
+        setStatus(`Imported ${file.name} (${data.kind}). Review parameters and click Run.`, 'success');
+      } else if (data.kind === 'spectrum_table') {
+        importedSpectrumTable = data;
+        const sel = document.getElementById('series-select');
+        sel.innerHTML = Object.keys(data.series).map(
+          k => `<option value="${k}" ${k === data.default_key ? 'selected' : ''}>${k}</option>`
+        ).join('');
+        document.getElementById('series-picker-card').style.display = 'block';
+        // Apply default immediately
+        applyImportedSeries(data.default_key, file.name);
+      }
+    } catch (err) {
+      setStatus(err.message, 'error');
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  function applyImportedSeries(key, fname = 'Imported Spectrum') {
+    if (!importedSpectrumTable) return;
+    const periods = importedSpectrumTable.periods;
+    const vals = importedSpectrumTable.series[key];
+    document.getElementById('s1-title').value = `${key} (${fname})`;
+    document.getElementById('s1-target-type').value = 'sa_g';
+    document.getElementById('s1-units').value = 'si';
+    document.getElementById('s1-ts').value = Math.max(0.02, periods[0]);
+    document.getElementById('s1-tl').value = Math.min(4.0, periods[periods.length - 1]);
+    document.getElementById('s1-agmx').value = Math.max(0.05, Number(vals[0].toFixed(3)));
+    setTargetRows(periods, vals);
+    updateTargetHeader();
+    setStatus(`Loaded target spectrum "${key}" (${periods.length} periods).`, 'success');
+  }
+
+  document.getElementById('btn-apply-series').addEventListener('click', () => {
+    const key = document.getElementById('series-select').value;
+    applyImportedSeries(key);
+  });
+
+  document.getElementById('btn-exp-csv').addEventListener('click', async () => {
+    if (!lastPayload) return;
+    const idx = parseInt(document.getElementById('motion-select').value || '0', 10);
+    await downloadFromPost('/api/simqke1/export/', { ...lastPayload, format: 'csv', motion_index: idx }, 'simqke1.csv');
+  });
+
+  document.getElementById('btn-exp-at2').addEventListener('click', async () => {
+    if (!lastPayload) return;
+    const idx = parseInt(document.getElementById('motion-select').value || '0', 10);
+    await downloadFromPost('/api/simqke1/export/', { ...lastPayload, format: 'at2', motion_index: idx }, 'simqke1.AT2');
+  });
+
+  // Initialize default ASCE-like Sa(g) spectrum or saved run
+  if (INITIAL_PARAMS) {
+    populateForm(INITIAL_PARAMS);
+  } else {
+    setTargetRows(
+      [0.01, 0.05, 0.15, 0.50, 1.00, 2.00, 4.00],
+      [0.50, 0.85, 1.25, 1.25, 0.65, 0.32, 0.16]
+    );
+    updateTargetHeader();
+  }
+</script>
+{% endblock %}
